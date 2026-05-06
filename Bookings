@@ -1,0 +1,301 @@
+Bookings
+[
+  {
+    "full_name": "Augusta Ada King (Lovelace)",
+    "birth_year": 1815,
+    "death_year": 1852,
+    "country": "Britain",
+    "biography": "British mathematician credited with writing the first published computer algorithm. She also suggested that computers could do more than simple calculations, perhaps even compose music.",
+    "fields": ["Mathematics", "Computing"],
+    "organizations": [],
+    "collaborations": []
+  },
+  {
+    "full_name": "Mary Cartwright",
+    "birth_year": 1900,
+    "death_year": 1998,
+    "country": "Britain",
+    "biography": "In 1936 became Director of Studies in Mathematics at Girton College, Cambridge. Working with Littlewood, found solutions to differential equations when modelling radio and RADAR signals, contributing to Chaos Theory.",
+    "fields": ["Mathematics"],
+    "organizations": ["Royal Society"],
+    "collaborations": []
+  },
+  {
+    "full_name": "Rosalind Franklin",
+    "birth_year": 1920,
+    "death_year": 1958,
+    "country": "Britain",
+    "biography": "Graduated from Cambridge with a degree in Natural Sciences. Refined X-ray crystallography techniques and applied them to DNA, identifying two types of DNA and noting the helix structure in 1951.",
+    "fields": ["Biology", "Physics"],
+    "organizations": ["British Coal Utilisation Research Association"],
+    "collaborations": []
+  },
+  {
+    "full_name": "Hertha Ayrton",
+    "birth_year": 1854,
+    "death_year": 1923,
+    "country": "Britain",
+    "biography": "In 1899 became the first woman to present her own paper to the Institution of Electrical Engineers. Passed the Cambridge Mathematical Tripos but was denied a degree because she was a woman.",
+    "fields": ["Engineering", "Mathematics", "Physics"],
+    "organizations": ["Institution of Electrical Engineers"],
+    "collaborations": []
+  },
+  {
+    "full_name": "Dorothy Hodgkin",
+    "birth_year": 1910,
+    "death_year": 1994,
+    "country": "Britain",
+    "biography": "Third woman to win a Nobel Prize in Chemistry for determining structures of important biochemical substances using X-ray techniques. Confirmed the structure of penicillin and discovered the structures of Vitamin B12 and Insulin.",
+    "fields": ["Biology", "Chemistry"],
+    "organizations": ["Royal Society"],
+    "collaborations": []
+  },
+  {
+    "full_name": "Hypatia of Alexandria",
+    "birth_year": 360,
+    "death_year": 415,
+    "country": "Egypt",
+    "biography": "Earliest well-documented female mathematician. Regarded as the leading mathematician and astronomer of the known world during her lifetime. Continued her father's work preserving and correcting Greek scientific texts.",
+    "fields": ["Mathematics", "Astronomy"],
+    "organizations": [],
+    "collaborations": []
+  },
+  {
+    "full_name": "Emilie du Chatelet",
+    "birth_year": 1706,
+    "death_year": 1749,
+    "country": "France",
+    "biography": "Key figure in the French Enlightenment. Translated Newton's Principia into French (still the standard translation). Established the basis for Kinetic Energy and predicted infrared radiation.",
+    "fields": ["Mathematics", "Physics"],
+    "organizations": [],
+    "collaborations": []
+  },
+  {
+    "full_name": "Marie-Sophie Germain",
+    "birth_year": 1776,
+    "death_year": 1831,
+    "country": "France",
+    "biography": "Corresponded with Legendre and Gauss under a male pseudonym due to societal attitudes toward women in science. Made significant contributions to number theory, Fermat's Last Theorem, and elasticity theory.",
+    "fields": ["Mathematics", "Physics"],
+    "organizations": [],
+    "collaborations": []
+  },
+  {
+    "full_name": "Irene Joliot-Curie",
+    "birth_year": 1897,
+    "death_year": 1956,
+    "country": "France",
+    "biography": "Daughter of Marie Curie. Won the Nobel Prize in Chemistry for the discovery of artificial radioactivity. Identified the positron and neutron and worked on France's first nuclear reactor.",
+    "fields": ["Chemistry", "Physics"],
+    "organizations": [],
+    "collaborations": []
+  },
+  {
+    "full_name": "Yvonne Choquet-Bruhat",
+    "birth_year": 1923,
+    "death_year": null,
+    "country": "France",
+    "biography": "French mathematician and physicist. Proved the local existence and uniqueness of the vacuum Einstein equations, founding the study of dynamics in General Relativity. Pioneered work on supergravity.",
+    "fields": ["Mathematics", "Physics"],
+    "organizations": [],
+    "collaborations": [
+      {
+        "name": "Albert Einstein",
+        "description": "Worked with Einstein and proved local existence and uniqueness of vacuum Einstein equations."
+      }
+    ]
+  },
+  {
+    "full_name": "Emmy Noether",
+    "birth_year": 1882,
+    "death_year": 1935,
+    "country": "Germany",
+    "biography": "Described by Einstein as the most significant creative mathematical genius thus far produced. Her theorem showing conservation laws are derived from symmetry resolved a problem in Einstein's general relativity and created the groundwork for the Standard Model of Particle Physics.",
+    "fields": ["Mathematics", "Physics"],
+    "organizations": [],
+    "collaborations": [
+      {
+        "name": "Albert Einstein",
+        "description": "Her symmetry-conservation theorem resolved a mathematical inconsistency in Einstein's general relativity."
+      }
+    ]
+  },
+  {
+    "full_name": "Ida Noddack",
+    "birth_year": 1896,
+    "death_year": 1978,
+    "country": "Germany",
+    "biography": "Nominated three times for the Nobel Prize in Chemistry for the discovery of rhenium. Her 1934 paper challenging Fermi's results and predicting nuclear fission was dismissed at the time but later proved correct.",
+    "fields": ["Chemistry", "Physics"],
+    "organizations": [],
+    "collaborations": []
+  },
+  {
+    "full_name": "Maria Goeppert Mayer",
+    "birth_year": 1906,
+    "death_year": 1972,
+    "country": "Germany",
+    "biography": "German theoretical physicist who worked on the Manhattan Project with Edward Teller. Awarded a Nobel Prize in Physics for her nuclear shell structure model. The standard unit of two-photon absorption is named after her.",
+    "fields": ["Physics"],
+    "organizations": ["Manhattan Project"],
+    "collaborations": []
+  },
+  {
+    "full_name": "Albert Einstein",
+    "birth_year": 1879,
+    "death_year": 1955,
+    "country": "Germany",
+    "biography": "German-born theoretical physicist who developed the theory of relativity. Awarded the Nobel Prize in Physics in 1921 for the photoelectric effect. Included to support collaboration queries.",
+    "fields": ["Physics", "Mathematics"],
+    "organizations": [],
+    "collaborations": [
+      {
+        "name": "Yvonne Choquet-Bruhat",
+        "description": "Choquet-Bruhat proved local existence and uniqueness of vacuum Einstein equations."
+      },
+      {
+        "name": "Emmy Noether",
+        "description": "Noether's symmetry-conservation theorem resolved a mathematical inconsistency in general relativity."
+      },
+      {
+        "name": "Mileva Maric",
+        "description": "Einstein's first wife; collaborated on papers during the 1905 Miracle Year."
+      }
+    ]
+  },
+  {
+    "full_name": "Maryam Mirzakhani",
+    "birth_year": 1977,
+    "death_year": 2017,
+    "country": "Iran",
+    "biography": "In 2014 became the first woman and first Iranian to win the Fields Medal. Cited for work on the dynamics and geometry of Riemann surfaces. Also the first Iranian woman to receive a gold medal at the International Mathematical Olympiad.",
+    "fields": ["Mathematics"],
+    "organizations": [],
+    "collaborations": []
+  },
+  {
+    "full_name": "Maria Gaetana Agnesi",
+    "birth_year": 1718,
+    "death_year": 1799,
+    "country": "Italy",
+    "biography": "First woman to publish an original mathematics book in her own name and the first woman appointed as a mathematics professor at a university (1750), a role given by Pope Benedict XIV.",
+    "fields": ["Mathematics"],
+    "organizations": [],
+    "collaborations": []
+  },
+  {
+    "full_name": "Fumiko Yonezawa",
+    "birth_year": 1938,
+    "death_year": 2019,
+    "country": "Japan",
+    "biography": "Japanese theoretical physicist. Created computer visualisations of amorphous structures of semiconductors and liquid metals. In 1996 became the first female President of the Physics Society of Japan.",
+    "fields": ["Physics", "Computing"],
+    "organizations": [],
+    "collaborations": []
+  },
+  {
+    "full_name": "Marie Sklodowska Curie",
+    "birth_year": 1867,
+    "death_year": 1934,
+    "country": "Poland",
+    "biography": "First woman to win a Nobel Prize (Physics, 1903) and one of only four people to win two Nobel Prizes. Established the foundation of the Theory of Radioactivity and discovered two new elements: Radium and Polonium.",
+    "fields": ["Physics", "Chemistry"],
+    "organizations": [],
+    "collaborations": []
+  },
+  {
+    "full_name": "Julia Lermontova",
+    "birth_year": 1846,
+    "death_year": 1919,
+    "country": "Russia",
+    "biography": "First Russian female doctor in chemistry and third woman in Europe to receive a doctorate (University of Gottingen, 1874). Developed a device for continuous distillation of petroleum; her process is now the Butlerov-Eltekov-Lermontova reaction.",
+    "fields": ["Chemistry"],
+    "organizations": [],
+    "collaborations": []
+  },
+  {
+    "full_name": "Sofya Kovalevskaya",
+    "birth_year": 1850,
+    "death_year": 1891,
+    "country": "Russia",
+    "biography": "First woman to gain a modern doctorate. Her dissertation covered partial differential equations, the dynamics of Saturn's rings, and elliptic integrals. In 1889 became the first woman appointed as a full Professor.",
+    "fields": ["Mathematics"],
+    "organizations": [],
+    "collaborations": []
+  },
+  {
+    "full_name": "Mileva Maric",
+    "birth_year": 1875,
+    "death_year": 1948,
+    "country": "Serbia",
+    "biography": "Serbian physicist, mathematician, and first wife of Albert Einstein. Attended Zurich Polytechnic alongside Einstein but was denied her diploma. Subject of ongoing debate regarding her contributions to Einstein's 1905 Miracle Year papers.",
+    "fields": ["Mathematics", "Physics"],
+    "organizations": [],
+    "collaborations": [
+      {
+        "name": "Albert Einstein",
+        "description": "Einstein's first wife; collaborated on papers during his 1905 Miracle Year."
+      }
+    ]
+  },
+  {
+    "full_name": "Sophia Brahe",
+    "birth_year": 1559,
+    "death_year": 1643,
+    "country": "Sweden",
+    "biography": "Assisted her brother Tycho Brahe with astronomical observations that now underpin modern planetary orbit predictions. Together they collected the most accurate pre-telescope measurements of planetary positions, data later used by Kepler and Newton.",
+    "fields": ["Astronomy", "Chemistry", "Medicine"],
+    "organizations": [],
+    "collaborations": []
+  },
+  {
+    "full_name": "Maria Christina Bruhn",
+    "birth_year": 1732,
+    "death_year": 1808,
+    "country": "Sweden",
+    "biography": "In 1773 entered a competition to design moisture- and fire-proof storage canisters for artillery shells. Her invention was later claimed by a Major Wagenfelt but the Royal Swedish Academy of Sciences awarded her full recognition in 1786.",
+    "fields": ["Chemistry"],
+    "organizations": [],
+    "collaborations": []
+  },
+  {
+    "full_name": "Grace Hopper",
+    "birth_year": 1906,
+    "death_year": 1992,
+    "country": "USA",
+    "biography": "American computer scientist and US Navy rear admiral. One of the first programmers of the Harvard Mark I computer. Pioneered machine-independent programming languages, leading to the development of COBOL.",
+    "fields": ["Computing"],
+    "organizations": ["US Navy"],
+    "collaborations": []
+  },
+  {
+    "full_name": "Stephanie Kwolek",
+    "birth_year": 1923,
+    "death_year": 2014,
+    "country": "USA",
+    "biography": "Worked for DuPont between 1946 and 1986. Discovered the first synthetic fibre of exceptional strength and stiffness, now known as Kevlar. First woman to win the Lavoisier Medal.",
+    "fields": ["Chemistry"],
+    "organizations": ["DuPont"],
+    "collaborations": []
+  },
+  {
+    "full_name": "Katherine Johnson",
+    "birth_year": 1918,
+    "death_year": 2020,
+    "country": "USA",
+    "biography": "NASA mathematician whose orbital mechanics calculations were critical to the success of the first US crewed spaceflights. Involved in the Mercury project and Apollo moon landings. Later awarded six honorary doctorates.",
+    "fields": ["Mathematics"],
+    "organizations": ["NASA", "NACA"],
+    "collaborations": []
+  },
+  {
+    "full_name": "Mary Jackson",
+    "birth_year": 1921,
+    "death_year": 1944,
+    "country": "USA",
+    "biography": "American mathematician and aerospace engineer at NACA/NASA. Worked in several NASA divisions and is a named author on 12 technical papers. Her work on aerodynamics at supersonic speeds improved US aircraft and spacecraft design. NOTE: death_year is intentionally incorrect per the brief; Query 4 updates it to 2005.",
+    "fields": ["Mathematics"],
+    "organizations": ["NASA", "NACA"],
+    "collaborations": []
+  }
+]
