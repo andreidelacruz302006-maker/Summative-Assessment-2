@@ -1,0 +1,550 @@
+MoySQL Code:
+-- ============================================================
+-- Database Management Assessment 2
+-- Historical STEM Figures Database
+-- 3rd Normal Form (3NF) Implementation
+-- ============================================================
+
+-- Create and select the database
+CREATE DATABASE IF NOT EXISTS historical_stem;
+USE historical_stem;
+
+-- ============================================================
+-- SECTION 1: LOOKUP / REFERENCE TABLES
+-- These small tables hold atomic reference values used
+-- throughout the schema, eliminating repeating data and
+-- satisfying 2NF and 3NF requirements.
+-- ============================================================
+
+-- Stores unique country names; avoids repeating country text in person rows
+CREATE TABLE IF NOT EXISTS country (
+    country_id   INT          NOT NULL AUTO_INCREMENT,
+    country_name VARCHAR(100) NOT NULL,
+    PRIMARY KEY (country_id),
+    UNIQUE KEY uq_country_name (country_name)
+);
+
+-- Stores distinct research disciplines (e.g. Mathematics, Physics)
+-- Separating this out removes multi-valued fields from person, achieving 1NF
+CREATE TABLE IF NOT EXISTS research_field (
+    field_id    INT          NOT NULL AUTO_INCREMENT,
+    field_name  VARCHAR(100) NOT NULL,
+    PRIMARY KEY (field_id),
+    UNIQUE KEY uq_field_name (field_name)
+);
+
+-- Stores organisations (e.g. NASA, DuPont, US Navy)
+-- Required to answer queries about institutional affiliations
+CREATE TABLE IF NOT EXISTS organisation (
+    org_id   INT          NOT NULL AUTO_INCREMENT,
+    org_name VARCHAR(200) NOT NULL,
+    PRIMARY KEY (org_id),
+    UNIQUE KEY uq_org_name (org_name)
+);
+
+-- ============================================================
+-- SECTION 2: CORE PERSON TABLE
+-- Holds one row per historical figure.
+-- country_id is a foreign key, keeping country names in one place
+-- and avoiding update anomalies (3NF: no transitive dependency).
+-- death_year is NULL for figures that are still alive.
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS person (
+    person_id  INT          NOT NULL AUTO_INCREMENT,
+    full_name  VARCHAR(200) NOT NULL,
+    birth_year INT          NOT NULL,
+    death_year INT          NULL,          -- NULL = still alive
+    biography  TEXT         NULL,
+    country_id INT          NOT NULL,
+    PRIMARY KEY (person_id),
+    CONSTRAINT fk_person_country FOREIGN KEY (country_id)
+        REFERENCES country (country_id) ON UPDATE CASCADE
+);
+
+-- ============================================================
+-- SECTION 3: JUNCTION / BRIDGE TABLES (PERSON SIDE)
+-- These resolve the many-to-many relationships that would
+-- otherwise break 1NF if stored as comma-separated columns.
+-- ============================================================
+
+-- One person can specialise in many fields; one field has many practitioners
+CREATE TABLE IF NOT EXISTS person_field (
+    person_id INT NOT NULL,
+    field_id  INT NOT NULL,
+    PRIMARY KEY (person_id, field_id),
+    CONSTRAINT fk_pf_person FOREIGN KEY (person_id)
+        REFERENCES person (person_id) ON DELETE CASCADE,
+    CONSTRAINT fk_pf_field  FOREIGN KEY (field_id)
+        REFERENCES research_field (field_id) ON DELETE CASCADE
+);
+
+-- Links people to the organisations they worked for
+CREATE TABLE IF NOT EXISTS person_organisation (
+    person_id INT NOT NULL,
+    org_id    INT NOT NULL,
+    PRIMARY KEY (person_id, org_id),
+    CONSTRAINT fk_po_person FOREIGN KEY (person_id)
+        REFERENCES person (person_id) ON DELETE CASCADE,
+    CONSTRAINT fk_po_org    FOREIGN KEY (org_id)
+        REFERENCES organisation (org_id) ON DELETE CASCADE
+);
+
+-- Stores direct working collaborations between two persons in the DB
+-- Used to answer: "Which figures worked with Einstein?"
+CREATE TABLE IF NOT EXISTS person_collaboration (
+    person_id_1 INT          NOT NULL,
+    person_id_2 INT          NOT NULL,
+    description VARCHAR(300) NULL,
+    PRIMARY KEY (person_id_1, person_id_2),
+    CONSTRAINT fk_collab_p1 FOREIGN KEY (person_id_1)
+        REFERENCES person (person_id) ON DELETE CASCADE,
+    CONSTRAINT fk_collab_p2 FOREIGN KEY (person_id_2)
+        REFERENCES person (person_id) ON DELETE CASCADE
+);
+
+-- ============================================================
+-- SECTION 4: BOOKING / EVENTS SYSTEM
+-- Fulfils the booking extension requirements:
+--   * Each event has >= 1 speaker
+--   * Each event has >= 1 historical figure as a topic
+--   * Each event has >= 1 room
+--   * Two room types: Lecture Room, Event Room
+--   * Some events require tickets
+-- ============================================================
+
+-- Two permitted room types: 'Lecture Room' or 'Event Room'
+CREATE TABLE IF NOT EXISTS room_type (
+    room_type_id INT          NOT NULL AUTO_INCREMENT,
+    type_name    VARCHAR(50) NOT NULL,
+    PRIMARY KEY (room_type_id),
+    UNIQUE KEY uq_type_name (type_name)
+);
+
+-- Physical rooms; each belongs to one of the two room types
+CREATE TABLE IF NOT EXISTS room (
+    room_id      INT          NOT NULL AUTO_INCREMENT,
+    room_name    VARCHAR(100) NOT NULL,
+    capacity     INT          NOT NULL CHECK (capacity > 0),
+    room_type_id INT          NOT NULL,
+    PRIMARY KEY (room_id),
+    CONSTRAINT fk_room_type FOREIGN KEY (room_type_id)
+        REFERENCES room_type (room_type_id)
+);
+
+-- External speakers who present at events (not the historical figures themselves)
+CREATE TABLE IF NOT EXISTS speaker (
+    speaker_id INT          NOT NULL AUTO_INCREMENT,
+    first_name VARCHAR(100) NOT NULL,
+    last_name  VARCHAR(100) NOT NULL,
+    email      VARCHAR(200) NULL,
+    bio        TEXT         NULL,
+    PRIMARY KEY (speaker_id)
+);
+
+-- Core events table; requires_ticket flags whether ticketing is needed
+CREATE TABLE IF NOT EXISTS event (
+    event_id        INT          NOT NULL AUTO_INCREMENT,
+    event_title     VARCHAR(200) NOT NULL,
+    event_date      DATE         NOT NULL,
+    event_time      TIME         NULL,
+    requires_ticket TINYINT(1)   NOT NULL DEFAULT 0,
+    description     TEXT         NULL,
+    PRIMARY KEY (event_id)
+);
+
+-- Tickets associated with ticketed events
+CREATE TABLE IF NOT EXISTS ticket (
+    ticket_id          INT           NOT NULL AUTO_INCREMENT,
+    event_id           INT           NOT NULL,
+    price              DECIMAL(7,2)  NOT NULL CHECK (price >= 0),
+    quantity_available INT           NOT NULL CHECK (quantity_available >= 0),
+    PRIMARY KEY (ticket_id),
+    CONSTRAINT fk_ticket_event FOREIGN KEY (event_id)
+        REFERENCES event (event_id) ON DELETE CASCADE
+);
+
+-- Junction: which speakers present at which events (>= 1 per event required)
+CREATE TABLE IF NOT EXISTS event_speaker (
+    event_id   INT NOT NULL,
+    speaker_id INT NOT NULL,
+    PRIMARY KEY (event_id, speaker_id),
+    CONSTRAINT fk_es_event   FOREIGN KEY (event_id)
+        REFERENCES event (event_id) ON DELETE CASCADE,
+    CONSTRAINT fk_es_speaker FOREIGN KEY (speaker_id)
+        REFERENCES speaker (speaker_id) ON DELETE CASCADE
+);
+
+-- Junction: which historical figures are the topic of each event (>= 1 per event)
+CREATE TABLE IF NOT EXISTS event_topic (
+    event_id  INT NOT NULL,
+    person_id INT NOT NULL,
+    PRIMARY KEY (event_id, person_id),
+    CONSTRAINT fk_et_event  FOREIGN KEY (event_id)
+        REFERENCES event (event_id) ON DELETE CASCADE,
+    CONSTRAINT fk_et_person FOREIGN KEY (person_id)
+        REFERENCES person (person_id) ON DELETE CASCADE
+);
+
+-- Junction: which rooms host which events (>= 1 room per event required)
+CREATE TABLE IF NOT EXISTS event_room (
+    event_id INT NOT NULL,
+    room_id  INT NOT NULL,
+    PRIMARY KEY (event_id, room_id),
+    CONSTRAINT fk_er_event FOREIGN KEY (event_id)
+        REFERENCES event (event_id) ON DELETE CASCADE,
+    CONSTRAINT fk_er_room  FOREIGN KEY (room_id)
+        REFERENCES room (room_id) ON DELETE CASCADE
+);
+
+-- ============================================================
+-- SECTION 5: INSERT REFERENCE DATA
+-- ============================================================
+
+-- Countries
+INSERT INTO country (country_name) VALUES
+    ('Britain'), ('Egypt'), ('France'), ('Germany'),
+    ('Iran'), ('Italy'), ('Japan'), ('Poland'),
+    ('Russia'), ('Serbia'), ('Sweden'), ('USA');
+
+-- Research fields (normalised from the comma-separated 'Main Area' column)
+INSERT INTO research_field (field_name) VALUES
+    ('Mathematics'), ('Computing'), ('Biology'), ('Physics'),
+    ('Engineering'), ('Chemistry'), ('Astronomy'), ('Medicine');
+
+-- Organisations referenced in biographies
+INSERT INTO organisation (org_name) VALUES
+    ('NASA'), ('NACA'), ('DuPont'), ('US Navy'),
+    ('Manhattan Project'), ('British Coal Utilisation Research Association'),
+    ('Institution of Electrical Engineers'), ('Royal Society');
+
+-- ============================================================
+-- SECTION 6: INSERT PERSONS
+-- Note: Yvonne Choquet-Bruhat (death_year = NULL) is still alive.
+-- Albert Einstein is included to support collaboration queries.
+-- Mary Jackson's death_year is 1944 (intentionally wrong as per
+-- the source data; Query 4 corrects it to 2005).
+-- ============================================================
+
+INSERT INTO person (full_name, birth_year, death_year, biography, country_id) VALUES
+('Augusta Ada King (Lovelace)', 1815, 1852, 'British mathematician credited with writing the first published computer algorithm.', (SELECT country_id FROM country WHERE country_name = 'Britain')),
+('Mary Cartwright', 1900, 1998, 'In 1936 became Director of Studies in Mathematics at Girton College, Cambridge.', (SELECT country_id FROM country WHERE country_name = 'Britain')),
+('Rosalind Franklin', 1920, 1958, 'Graduated from Cambridge with a degree in Natural Sciences. Refined X-ray crystallography.', (SELECT country_id FROM country WHERE country_name = 'Britain')),
+('Hertha Ayrton', 1854, 1923, 'First woman to present a paper to the Institution of Electrical Engineers.', (SELECT country_id FROM country WHERE country_name = 'Britain')),
+('Dorothy Hodgkin', 1910, 1994, 'Won the Nobel Prize in Chemistry for determining the structures of important biochemical substances.', (SELECT country_id FROM country WHERE country_name = 'Britain')),
+('Hypatia of Alexandria', 360, 415, 'Earliest well-documented female mathematician.', (SELECT country_id FROM country WHERE country_name = 'Egypt')),
+('Emilie du Chatelet', 1706, 1749, 'Key figure in the French Enlightenment. Translated Newton''s Principia.', (SELECT country_id FROM country WHERE country_name = 'France')),
+('Marie-Sophie Germain', 1776, 1831, 'Made significant contributions to number theory, Fermat''s Last Theorem.', (SELECT country_id FROM country WHERE country_name = 'France')),
+('Irene Joliot-Curie', 1897, 1956, 'Daughter of Marie Curie. Won the Nobel Prize in Chemistry for artificial radioactivity.', (SELECT country_id FROM country WHERE country_name = 'France')),
+('Yvonne Choquet-Bruhat', 1923, NULL, 'Worked with Albert Einstein and proved the local existence of vacuum Einstein equations.', (SELECT country_id FROM country WHERE country_name = 'France')),
+('Emmy Noether', 1882, 1935, 'Her work showed how conservation laws are derived from symmetry.', (SELECT country_id FROM country WHERE country_name = 'Germany')),
+('Ida Noddack', 1896, 1978, 'Nominated three times for the Nobel Prize in Chemistry for the discovery of rhenium.', (SELECT country_id FROM country WHERE country_name = 'Germany')),
+('Maria Goeppert Mayer', 1906, 1972, 'German theoretical physicist who worked on the Manhattan Project.', (SELECT country_id FROM country WHERE country_name = 'Germany')),
+('Maria Gaetana Agnesi', 1718, 1799, 'First woman to publish an original mathematics book in her own name.', (SELECT country_id FROM country WHERE country_name = 'Italy')),
+('Fumiko Yonezawa', 1938, 2019, 'First female President of the Physics Society of Japan.', (SELECT country_id FROM country WHERE country_name = 'Japan')),
+('Marie Sklodowska Curie', 1867, 1934, 'First woman to win a Nobel Prize (Physics, 1903).', (SELECT country_id FROM country WHERE country_name = 'Poland')),
+('Julia Lermontova', 1846, 1919, 'First Russian female doctor in chemistry.', (SELECT country_id FROM country WHERE country_name = 'Russia')),
+('Mileva Maric', 1875, 1948, 'Serbian physicist and mathematician, first wife of Albert Einstein.', (SELECT country_id FROM country WHERE country_name = 'Serbia')),
+('Sophia Brahe', 1559, 1643, 'Assisted her brother Tycho Brahe with astronomical observations.', (SELECT country_id FROM country WHERE country_name = 'Sweden')),
+('Maria Christina Bruhn', 1732, 1808, 'Invented moisture- and fire-proof storage canisters for artillery shells.', (SELECT country_id FROM country WHERE country_name = 'Sweden')),
+('Grace Hopper', 1906, 1992, 'American computer scientist and US Navy rear admiral.', (SELECT country_id FROM country WHERE country_name = 'USA')),
+('Stephanie Kwolek', 1923, 2014, 'Discovered Kevlar while working for DuPont.', (SELECT country_id FROM country WHERE country_name = 'USA')),
+('Katherine Johnson', 1918, 2020, 'NASA mathematician whose orbital mechanics calculations were critical.', (SELECT country_id FROM country WHERE country_name = 'USA')),
+('Mary Jackson', 1921, 1944, 'American mathematician and aerospace engineer at NACA/NASA.', (SELECT country_id FROM country WHERE country_name = 'USA')),
+('Sofya Kovalevskaya', 1850, 1891, 'First woman to gain a modern doctorate.', (SELECT country_id FROM country WHERE country_name = 'Russia')),
+('Maryam Mirzakhani', 1977, 2017, 'First woman and first Iranian to win the Fields Medal.', (SELECT country_id FROM country WHERE country_name = 'Iran')),
+('Albert Einstein', 1879, 1955, 'German-born theoretical physicist who developed the theory of relativity.', (SELECT country_id FROM country WHERE country_name = 'Germany'));
+
+-- ============================================================
+-- SECTION 7: PERSON–FIELD ASSOCIATIONS
+-- ============================================================
+
+DELIMITER $$
+CREATE PROCEDURE InsertPersonField(IN p_name VARCHAR(200), IN f_name VARCHAR(100))
+BEGIN
+    INSERT IGNORE INTO person_field (person_id, field_id)
+    SELECT p.person_id, f.field_id
+    FROM   person p, research_field f
+    WHERE  p.full_name = p_name
+    AND    f.field_name = f_name;
+END$$
+DELIMITER ;
+
+CALL InsertPersonField('Augusta Ada King (Lovelace)', 'Mathematics');
+CALL InsertPersonField('Augusta Ada King (Lovelace)', 'Computing');
+CALL InsertPersonField('Mary Cartwright',             'Mathematics');
+CALL InsertPersonField('Rosalind Franklin',           'Biology');
+CALL InsertPersonField('Rosalind Franklin',           'Physics');
+CALL InsertPersonField('Hertha Ayrton',               'Engineering');
+CALL InsertPersonField('Hertha Ayrton',               'Mathematics');
+CALL InsertPersonField('Hertha Ayrton',               'Physics');
+CALL InsertPersonField('Dorothy Hodgkin',             'Biology');
+CALL InsertPersonField('Dorothy Hodgkin',             'Chemistry');
+CALL InsertPersonField('Hypatia of Alexandria',       'Mathematics');
+CALL InsertPersonField('Hypatia of Alexandria',       'Astronomy');
+CALL InsertPersonField('Emilie du Chatelet',          'Mathematics');
+CALL InsertPersonField('Emilie du Chatelet',          'Physics');
+CALL InsertPersonField('Marie-Sophie Germain',        'Mathematics');
+CALL InsertPersonField('Marie-Sophie Germain',        'Physics');
+CALL InsertPersonField('Irene Joliot-Curie',          'Chemistry');
+CALL InsertPersonField('Irene Joliot-Curie',          'Physics');
+CALL InsertPersonField('Yvonne Choquet-Bruhat',       'Mathematics');
+CALL InsertPersonField('Yvonne Choquet-Bruhat',       'Physics');
+CALL InsertPersonField('Emmy Noether',                'Mathematics');
+CALL InsertPersonField('Emmy Noether',                'Physics');
+CALL InsertPersonField('Ida Noddack',                 'Chemistry');
+CALL InsertPersonField('Ida Noddack',                 'Physics');
+CALL InsertPersonField('Maria Goeppert Mayer',        'Physics');
+CALL InsertPersonField('Maria Gaetana Agnesi',        'Mathematics');
+CALL InsertPersonField('Fumiko Yonezawa',             'Physics');
+CALL InsertPersonField('Fumiko Yonezawa',             'Computing');
+CALL InsertPersonField('Marie Sklodowska Curie',      'Physics');
+CALL InsertPersonField('Marie Sklodowska Curie',      'Chemistry');
+CALL InsertPersonField('Julia Lermontova',            'Chemistry');
+CALL InsertPersonField('Mileva Maric',                'Mathematics');
+CALL InsertPersonField('Mileva Maric',                'Physics');
+CALL InsertPersonField('Sophia Brahe',                'Astronomy');
+CALL InsertPersonField('Sophia Brahe',                'Chemistry');
+CALL InsertPersonField('Sophia Brahe',                'Medicine');
+CALL InsertPersonField('Maria Christina Bruhn',       'Chemistry');
+CALL InsertPersonField('Grace Hopper',                'Computing');
+CALL InsertPersonField('Stephanie Kwolek',            'Chemistry');
+CALL InsertPersonField('Katherine Johnson',           'Mathematics');
+CALL InsertPersonField('Mary Jackson',                'Mathematics');
+CALL InsertPersonField('Sofya Kovalevskaya',          'Mathematics');
+CALL InsertPersonField('Maryam Mirzakhani',           'Mathematics');
+CALL InsertPersonField('Albert Einstein',             'Physics');
+CALL InsertPersonField('Albert Einstein',             'Mathematics');
+
+-- ============================================================
+-- SECTION 8: PERSON–ORGANISATION ASSOCIATIONS
+-- ============================================================
+
+DELIMITER $$
+CREATE PROCEDURE InsertPersonOrg(IN p_name VARCHAR(200), IN o_name VARCHAR(200))
+BEGIN
+    INSERT IGNORE INTO person_organisation (person_id, org_id)
+    SELECT p.person_id, o.org_id
+    FROM   person p, organisation o
+    WHERE  p.full_name = p_name
+    AND    o.org_name  = o_name;
+END$$
+DELIMITER ;
+
+CALL InsertPersonOrg('Katherine Johnson',   'NASA');
+CALL InsertPersonOrg('Katherine Johnson',   'NACA');
+CALL InsertPersonOrg('Mary Jackson',        'NASA');
+CALL InsertPersonOrg('Mary Jackson',        'NACA');
+CALL InsertPersonOrg('Grace Hopper',        'US Navy');
+CALL InsertPersonOrg('Stephanie Kwolek',    'DuPont');
+CALL InsertPersonOrg('Maria Goeppert Mayer','Manhattan Project');
+CALL InsertPersonOrg('Rosalind Franklin',   'British Coal Utilisation Research Association');
+CALL InsertPersonOrg('Hertha Ayrton',       'Institution of Electrical Engineers');
+CALL InsertPersonOrg('Dorothy Hodgkin',     'Royal Society');
+CALL InsertPersonOrg('Mary Cartwright',     'Royal Society');
+
+-- ============================================================
+-- SECTION 9: COLLABORATION DATA
+-- ============================================================
+
+DELIMITER $$
+CREATE PROCEDURE InsertCollaboration(
+    IN p_name1 VARCHAR(200), IN p_name2 VARCHAR(200), IN desc_text VARCHAR(300))
+BEGIN
+    INSERT IGNORE INTO person_collaboration (person_id_1, person_id_2, description)
+    SELECT p1.person_id, p2.person_id, desc_text
+    FROM   person p1, person p2
+    WHERE  p1.full_name = p_name1
+    AND    p2.full_name = p_name2;
+END$$
+DELIMITER ;
+
+CALL InsertCollaboration(
+    'Yvonne Choquet-Bruhat', 'Albert Einstein',
+    'Worked with Einstein and proved local existence and uniqueness of vacuum Einstein equations.');
+
+CALL InsertCollaboration(
+    'Emmy Noether', 'Albert Einstein',
+    'Her symmetry-conservation theorem resolved a mathematical inconsistency in Einstein''s general relativity.');
+
+CALL InsertCollaboration(
+    'Mileva Maric', 'Albert Einstein',
+    'Einstein''s first wife; collaborated on papers during his 1905 Miracle Year.');
+
+-- ============================================================
+-- SECTION 10: BOOKING EVENTS SAMPLE DATA
+-- ============================================================
+
+INSERT INTO room_type (type_name) VALUES
+    ('Lecture Room'), ('Event Room');
+
+INSERT INTO room (room_name, capacity, room_type_id) VALUES
+    ('Lecture Hall A',   200, (SELECT room_type_id FROM room_type WHERE type_name = 'Lecture Room')),
+    ('Lecture Hall B',   100, (SELECT room_type_id FROM room_type WHERE type_name = 'Lecture Room')),
+    ('Conference Suite', 50,  (SELECT room_type_id FROM room_type WHERE type_name = 'Event Room')),
+    ('Exhibition Space', 300, (SELECT room_type_id FROM room_type WHERE type_name = 'Event Room')),
+    ('Seminar Room 1',   30,  (SELECT room_type_id FROM room_type WHERE type_name = 'Lecture Room'));
+
+INSERT INTO speaker (first_name, last_name, email, bio) VALUES
+    ('Dr. Sarah',  'Ahmed',   'sahmed@example.edu',    'Historian of mathematics.'),
+    ('Prof. James','Okafor',  'jokafor@example.edu',   'Physicist specialising in quantum mechanics history.'),
+    ('Dr. Priya',  'Sharma',  'psharma@example.edu',   'Researcher in women in STEM history.'),
+    ('Mr. Tom',    'Bradley', 'tbradley@example.edu',  'Computing historian and author.');
+
+INSERT INTO event (event_title, event_date, event_time, requires_ticket, description) VALUES
+    ('Pioneers of Computing',               '2026-06-10', '18:00:00', 1, 'Celebrating women who shaped computing.'),
+    ('The Physics of the 20th Century',     '2026-07-15', '14:00:00', 0, 'Contributions of women physicists.'),
+    ('Nobel Laureates: The Women',          '2026-08-20', '19:00:00', 1, 'Female Nobel Prize winners in science.'),
+    ('Mathematics Through the Ages',        '2026-09-05', '10:00:00', 0, 'Historical contributions to pure mathematics.');
+
+INSERT INTO ticket (event_id, price, quantity_available) VALUES
+    ((SELECT event_id FROM event WHERE event_title = 'Pioneers of Computing'),    15.00, 150),
+    ((SELECT event_id FROM event WHERE event_title = 'Nobel Laureates: The Women'), 25.00, 180);
+
+INSERT INTO event_speaker (event_id, speaker_id)
+SELECT e.event_id, s.speaker_id FROM event e, speaker s
+WHERE (e.event_title = 'Pioneers of Computing'           AND s.last_name = 'Bradley')
+   OR (e.event_title = 'Pioneers of Computing'           AND s.last_name = 'Sharma')
+   OR (e.event_title = 'The Physics of the 20th Century' AND s.last_name = 'Okafor')
+   OR (e.event_title = 'Nobel Laureates: The Women'      AND s.last_name = 'Ahmed')
+   OR (e.event_title = 'Nobel Laureates: The Women'      AND s.last_name = 'Sharma')
+   OR (e.event_title = 'Mathematics Through the Ages'    AND s.last_name = 'Ahmed');
+
+INSERT INTO event_topic (event_id, person_id)
+SELECT e.event_id, p.person_id FROM event e, person p
+WHERE (e.event_title = 'Pioneers of Computing'           AND p.full_name = 'Augusta Ada King (Lovelace)')
+   OR (e.event_title = 'Pioneers of Computing'           AND p.full_name = 'Grace Hopper')
+   OR (e.event_title = 'Pioneers of Computing'           AND p.full_name = 'Fumiko Yonezawa')
+   OR (e.event_title = 'The Physics of the 20th Century' AND p.full_name = 'Marie Sklodowska Curie')
+   OR (e.event_title = 'The Physics of the 20th Century' AND p.full_name = 'Emmy Noether')
+   OR (e.event_title = 'Nobel Laureates: The Women'      AND p.full_name = 'Dorothy Hodgkin')
+   OR (e.event_title = 'Nobel Laureates: The Women'      AND p.full_name = 'Irene Joliot-Curie')
+   OR (e.event_title = 'Nobel Laureates: The Women'      AND p.full_name = 'Maria Goeppert Mayer')
+   OR (e.event_title = 'Mathematics Through the Ages'    AND p.full_name = 'Hypatia of Alexandria')
+   OR (e.event_title = 'Mathematics Through the Ages'    AND p.full_name = 'Maryam Mirzakhani');
+
+INSERT INTO event_room (event_id, room_id)
+SELECT e.event_id, r.room_id FROM event e, room r
+WHERE (e.event_title = 'Pioneers of Computing'           AND r.room_name = 'Lecture Hall A')
+   OR (e.event_title = 'The Physics of the 20th Century' AND r.room_name = 'Lecture Hall B')
+   OR (e.event_title = 'Nobel Laureates: The Women'      AND r.room_name = 'Exhibition Space')
+   OR (e.event_title = 'Mathematics Through the Ages'    AND r.room_name = 'Seminar Room 1')
+   OR (e.event_title = 'Mathematics Through the Ages'    AND r.room_name = 'Conference Suite');
+
+-- ============================================================
+-- SECTION 11: STORED PROCEDURES FOR REPORTING
+-- ============================================================
+
+DELIMITER $$
+
+CREATE PROCEDURE GetEventSummary()
+BEGIN
+    SELECT
+        e.event_id,
+        e.event_title,
+        e.event_date,
+        e.requires_ticket,
+        COUNT(DISTINCT es.speaker_id) AS speaker_count,
+        COUNT(DISTINCT et.person_id)  AS topic_count,
+        GROUP_CONCAT(DISTINCT r.room_name ORDER BY r.room_name SEPARATOR ', ') AS rooms
+    FROM event e
+    LEFT JOIN event_speaker es ON e.event_id = es.event_id
+    LEFT JOIN event_topic   et ON e.event_id = et.event_id
+    LEFT JOIN event_room    er ON e.event_id = er.event_id
+    LEFT JOIN room          r  ON er.room_id = r.room_id
+    GROUP BY e.event_id, e.event_title, e.event_date, e.requires_ticket
+    ORDER BY e.event_date;
+END$$
+
+CREATE PROCEDURE GetPersonsWithFields()
+BEGIN
+    SELECT
+        p.person_id,
+        p.full_name,
+        p.birth_year,
+        p.death_year,
+        c.country_name,
+        GROUP_CONCAT(rf.field_name ORDER BY rf.field_name SEPARATOR ', ') AS fields
+    FROM person p
+    JOIN country        c  ON p.country_id = c.country_id
+    LEFT JOIN person_field  pf ON p.person_id = pf.person_id
+    LEFT JOIN research_field rf ON pf.field_id = rf.field_id
+    GROUP BY p.person_id, p.full_name, p.birth_year, p.death_year, c.country_name
+    ORDER BY p.full_name;
+END$$
+
+DELIMITER ;
+
+-- ============================================================
+-- SECTION 12: THE 10 REQUIRED SQL QUERIES (FROM THE BRIEF)
+-- Note: Ensure you run the UPDATE (Query 4) first if you 
+-- want it to reflect in final table checks.
+-- ============================================================
+
+-- 1. List all historical figures that were born in France
+SELECT full_name 
+FROM person p 
+JOIN country c ON p.country_id = c.country_id 
+WHERE c.country_name = 'France';
+
+-- 2. List all historical figures that contributed to Computing
+SELECT p.full_name 
+FROM person p 
+JOIN person_field pf ON p.person_id = pf.person_id 
+JOIN research_field rf ON pf.field_id = rf.field_id 
+WHERE rf.field_name = 'Computing';
+
+-- 3. List all historical figures that contributed to more than 1 field
+SELECT full_name 
+FROM person p 
+JOIN person_field pf ON p.person_id = pf.person_id 
+GROUP BY p.person_id 
+HAVING COUNT(pf.field_id) > 1;
+
+-- 4. Mary Jackson's death is incorrectly listed. Update this date to 2005
+UPDATE person 
+SET death_year = 2005 
+WHERE full_name = 'Mary Jackson';
+
+-- 5. List all historical figures who died before they were 40
+SELECT full_name, (death_year - birth_year) AS age_at_death
+FROM person 
+WHERE (death_year - birth_year) < 40;
+
+-- 6. Which countries have the most historical figures listed
+SELECT c.country_name, COUNT(*) as figure_count
+FROM person p 
+JOIN country c ON p.country_id = c.country_id 
+GROUP BY c.country_name 
+ORDER BY figure_count DESC;
+
+-- 7. Are any historical figures still alive? If so who
+SELECT full_name 
+FROM person 
+WHERE death_year IS NULL;
+
+-- 8. Which historical figures worked for NASA
+SELECT p.full_name 
+FROM person p 
+JOIN person_organisation po ON p.person_id = po.person_id 
+JOIN organisation o ON po.org_id = o.org_id 
+WHERE o.org_name = 'NASA';
+
+-- 9. Which historical figures worked with Einstein?
+SELECT p1.full_name 
+FROM person p1 
+JOIN person_collaboration pc ON p1.person_id = pc.person_id_1 
+JOIN person p2 ON pc.person_id_2 = p2.person_id 
+WHERE p2.full_name = 'Albert Einstein';
+
+-- 10. Which countries have the most fields of research contributions
+SELECT c.country_name, COUNT(DISTINCT pf.field_id) as unique_fields
+FROM person p 
+JOIN country c ON p.country_id = c.country_id 
+JOIN person_field pf ON p.person_id = pf.person_id 
+GROUP BY c.country_name 
+ORDER BY unique_fields DESC;
+-- ============================================================
+-- END OF SCRIPT
+-- ============================================================
+
