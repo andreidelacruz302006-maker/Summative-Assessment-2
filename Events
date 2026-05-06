@@ -1,0 +1,136 @@
+Events:
+[
+  {
+    "event_title": "Pioneers of Computing",
+    "event_date": "2026-06-10",
+    "event_time": "18:00",
+    "requires_ticket": true,
+    "description": "Celebrating the women who shaped modern computing.",
+    "speakers": [
+      {
+        "first_name": "Dr. Priya",
+        "last_name": "Sharma",
+        "email": "psharma@example.edu",
+        "bio": "Researcher in women in STEM history."
+      },
+      {
+        "first_name": "Mr. Tom",
+        "last_name": "Bradley",
+        "email": "tbradley@example.edu",
+        "bio": "Computing historian and author."
+      }
+    ],
+    "topics": [
+      "Augusta Ada King (Lovelace)",
+      "Grace Hopper",
+      "Fumiko Yonezawa"
+    ],
+    "rooms": [
+      {
+        "room_name": "Lecture Hall A",
+        "capacity": 200,
+        "room_type": "Lecture Room"
+      }
+    ],
+    "ticket": {
+      "price": 15.00,
+      "quantity_available": 150
+    }
+  },
+  {
+    "event_title": "The Physics of the 20th Century",
+    "event_date": "2026-07-15",
+    "event_time": "14:00",
+    "requires_ticket": false,
+    "description": "Exploring the contributions of women physicists to modern physics.",
+    "speakers": [
+      {
+        "first_name": "Prof. James",
+        "last_name": "Okafor",
+        "email": "jokafor@example.edu",
+        "bio": "Physicist specialising in quantum mechanics history."
+      }
+    ],
+    "topics": [
+      "Marie Sklodowska Curie",
+      "Emmy Noether"
+    ],
+    "rooms": [
+      {
+        "room_name": "Lecture Hall B",
+        "capacity": 100,
+        "room_type": "Lecture Room"
+      }
+    ],
+    "ticket": null
+  },
+  {
+    "event_title": "Nobel Laureates: The Women",
+    "event_date": "2026-08-20",
+    "event_time": "19:00",
+    "requires_ticket": true,
+    "description": "Female Nobel Prize winners in science and their lasting legacies.",
+    "speakers": [
+      {
+        "first_name": "Dr. Sarah",
+        "last_name": "Ahmed",
+        "email": "sahmed@example.edu",
+        "bio": "Historian of mathematics."
+      },
+      {
+        "first_name": "Dr. Priya",
+        "last_name": "Sharma",
+        "email": "psharma@example.edu",
+        "bio": "Researcher in women in STEM history."
+      }
+    ],
+    "topics": [
+      "Dorothy Hodgkin",
+      "Irene Joliot-Curie",
+      "Maria Goeppert Mayer"
+    ],
+    "rooms": [
+      {
+        "room_name": "Exhibition Space",
+        "capacity": 300,
+        "room_type": "Event Room"
+      }
+    ],
+    "ticket": {
+      "price": 25.00,
+      "quantity_available": 180
+    }
+  },
+  {
+    "event_title": "Mathematics Through the Ages",
+    "event_date": "2026-09-05",
+    "event_time": "10:00",
+    "requires_ticket": false,
+    "description": "Historical contributions to pure mathematics from antiquity to the present.",
+    "speakers": [
+      {
+        "first_name": "Dr. Sarah",
+        "last_name": "Ahmed",
+        "email": "sahmed@example.edu",
+        "bio": "Historian of mathematics."
+      }
+    ],
+    "topics": [
+      "Hypatia of Alexandria",
+      "Maryam Mirzakhani"
+    ],
+    "rooms": [
+      {
+        "room_name": "Seminar Room 1",
+        "capacity": 30,
+        "room_type": "Lecture Room"
+      },
+      {
+        "room_name": "Conference Suite",
+        "capacity": 50,
+        "room_type": "Event Room"
+      }
+    ],
+    "ticket": null
+  }
+]
